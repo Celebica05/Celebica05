@@ -36,6 +36,11 @@ hutan, jadi **ketelitian lebih penting daripada kecepatan**.
 - Kalau muncul CAPTCHA atau OTP, bot **berhenti** dan menunggu pengguna. Jangan dilewati.
 - Jangan membongkar APK untuk menembus login atau melewati pengecekan. Semua field
   cukup diamati langsung dari layar aplikasi saat dipakai.
+- **CSV selalu diperiksa dulu sebelum setiap otomasi.** Modul input wajib memanggil
+  `src.periksa.pastikan_siap()` di awal dan berhenti bila masih ada ERROR. Tidak ada
+  opsi untuk melewati pemeriksaan ini.
+- Data lapangan asli (QR code, koordinat) **tidak** masuk Git — repo ini publik.
+  Tes memakai salinan anonim di `tests/data/`.
 - Setiap perubahan diuji dan di-`commit` ke Git sebelum lanjut ke bagian berikutnya.
 
 ## 4. Spesifikasi field aplikasi (hasil Fase 1a)
@@ -45,11 +50,14 @@ hutan, jadi **ketelitian lebih penting daripada kecepatan**.
 
 | Field di aplikasi | Wajib? | Tipe (angka/teks/tanggal/pilihan) | Isi dropdown / aturan |
 | --- | --- | --- | --- |
-| Nomor petak kerja | ya | pilihan | [ISI: daftar petak] |
-| Nomor pohon / ID barcode | ya | teks | unik |
-| Jenis kayu | ya | pilihan | [ISI: daftar jenis persis] |
+| Nomor petak kerja | ya | pilihan | [ISI: daftar petak] (contoh: `J34`) |
+| Nomor jalur | ? | angka | [ISI] |
+| Nomor pohon | ya | teks | unik per petak |
+| Status pohon | ? | pilihan | [ISI: daftar status] (contoh: `POHON TEBANG`) |
+| QR code pohon | ya | teks | unik; 27 karakter huruf/angka (contoh data) |
+| Jenis kayu | ya | pilihan | nama dagang sesuai lampiran SE (544 jenis, `config/daftar_jenis.json`) — [ISI: ejaan persis di dropdown?] |
 | Diameter (cm) | ya | angka | [ISI: batas] |
-| Tinggi bebas cabang (m) | ya | angka | > 0 |
+| Tinggi (m) | ya | angka | > 0 |
 | Taksiran volume (m³) | ? | angka | [ISI: terisi otomatis atau manual?] |
 | Lintang / Bujur | ? | angka | desimal, di dalam petak |
 
@@ -60,15 +68,33 @@ Versi aplikasi yang dipelajari: [ISI].
 
 > Setiap field aplikasi di atas harus punya satu kolom asal di CSV.
 
+Format acuan = ekspor data cruising (contoh: `Tes_J34.csv`), pemisah koma, desimal titik:
+`id,header,nomor_petak,nomor_jalur,nomor_pohon,status_pohon,qrcode_pohon,jenis_pohon,diameter_pohon,tinggi_pohon,volume_pohon,latitude_pohon,longitude_pohon`
+
 | Kolom CSV | Field aplikasi | Aturan validasi |
 | --- | --- | --- |
-| no_petak | Nomor petak kerja | wajib; petak terdaftar |
-| no_pohon | Nomor pohon / barcode | wajib; unik dalam file & vs data yang sudah masuk |
-| jenis | Jenis kayu | wajib; cocok persis dengan daftar aplikasi |
-| diameter | Diameter (cm) | angka; dalam batas |
-| tbc | Tinggi bebas cabang (m) | angka > 0 |
-| volume | Taksiran volume (m³) | dihitung ulang dari diameter & tinggi, lalu dibandingkan |
-| lintang, bujur | Posisi pohon | desimal; di dalam petak |
+| header | — | memuat nomor petak (mis. `2026BLOKJ34`) |
+| nomor_petak | Nomor petak kerja | wajib; petak terdaftar |
+| nomor_jalur | Nomor jalur | bilangan bulat positif |
+| nomor_pohon | Nomor pohon | wajib; unik per petak |
+| status_pohon | Status pohon | wajib bila kolom ada; ada di `daftar_status` |
+| qrcode_pohon | QR code pohon | wajib bila kolom ada; unik; huruf/angka; tidak rusak Excel; belum pernah masuk |
+| jenis_pohon | Jenis kayu | wajib; nama dagang resmi (huruf besar-kecil bebas); nama lapangan lewat `padanan_jenis` |
+| diameter_pohon | Diameter (cm) | angka > 0; dalam batas |
+| tinggi_pohon | Tinggi (m) | angka > 0 |
+| volume_pohon | Taksiran volume (m³) | sama dengan hitungan ulang (lihat rumus) |
+| latitude_pohon, longitude_pohon | Posisi pohon | berpasangan; wilayah Indonesia; tidak tertukar; ≤ 2 km dari pusat sebaran petak |
+
+Nama kolom lama (`no_petak`, `jenis`, `tbc`, `lintang`, …) tetap diterima.
+
+**Rumus volume** (cocok 50/50 baris data contoh): `V = ¼ · π · (D/100)² · T · 0,6`,
+dipotong (bukan dibulatkan) ke 2 desimal. Diatur di `angka_bentuk` & `pembulatan_volume`.
+
+**Jenis kayu**: acuan = Lampiran SE daftar jenis kayu (Indah I 6, Indah II 136,
+Komersial I 73, Komersial II 329 = 544 nama dagang). Dibuat ulang dengan
+`python alat/ekstrak_jenis.py <lampiran.xlsx> > config/daftar_jenis.json`.
+Nama yang tidak resmi → ERROR + saran dari nama daerah/kemiripan; padanan yang sudah
+dikonfirmasi pengguna dicatat di `padanan_jenis` (config/referensi.json).
 
 ### Jebakan CSV dari Excel Indonesia (tangani di validator)
 
@@ -85,9 +111,12 @@ sipuhh-lhc-otomasi/
   CLAUDE.md            # file ini
   data/input/          # CSV mentah
   data/output/         # file bersih + laporan validasi
+  config/daftar_jenis.json      # acuan 544 jenis (lampiran SE)
+  config/referensi.contoh.json  # salin → referensi.json (tidak masuk Git)
+  alat/ekstrak_jenis.py         # xlsx lampiran → daftar_jenis.json
   src/validasi.py
-  src/transformasi.py
-  src/input_sipuhh.py  # hanya jalur B/C
+  src/periksa.py       # pemeriksaan wajib: laporan + rekap + file bersih
+  src/input_sipuhh.py  # otomasi Android (belum)
   logs/
   tests/
   docs/                # screenshot form SIPUHH sebagai acuan
@@ -96,8 +125,9 @@ sipuhh-lhc-otomasi/
 
 ## 7. Urutan kerja
 
-1. Validator (`src/validasi.py`) + tes → tulis laporan ke `data/output/laporan_validasi.csv`.
-2. Transformasi (`src/transformasi.py`) → file bersih / template unggah. Jalur A selesai di sini.
+1. ✅ Validator (`src/validasi.py`) + tes.
+2. ✅ Pemeriksaan & file bersih (`src/periksa.py`) → `data/output/<nama>_laporan_validasi.csv`,
+   `<nama>_rekap.csv`, `<nama>_bersih.csv` (file bersih hanya dibuat bila tanpa ERROR).
 3. (Jalur B/C) Otomasi input: browser/aplikasi terlihat, pengguna login sendiri,
    isi SATU baris, lalu berhenti dan tunggu konfirmasi.
 4. Tambah: lanjut-dari-baris-terakhir, jeda antarbaris, screenshot otomatis saat gagal.

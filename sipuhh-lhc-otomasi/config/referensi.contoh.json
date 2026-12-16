@@ -1,24 +1,25 @@
 {
-  "_catatan": "Salin file ini menjadi config/referensi.json lalu isi dari pengamatan aplikasi SIPUHH LHC (CLAUDE.md bagian 4). Daftar kosong = pengecekan dilewati dengan peringatan.",
+  "_catatan": "Salin menjadi config/referensi.json lalu sesuaikan. Kunci yang tidak ditulis memakai nilai bawaan di src/validasi.py.",
+
+  "file_daftar_jenis": "config/daftar_jenis.json",
+
+  "_padanan_jenis": "Nama lapangan → nama dagang resmi. Isi hanya setelah dipastikan benar. Contoh: {\"Nama Lapangan\": \"Nama dagang resmi\"}",
+  "padanan_jenis": {
+  },
 
   "daftar_petak": [],
   "panjang_no_petak": null,
-
-  "daftar_jenis": [
-    "Meranti Merah",
-    "Meranti Putih",
-    "Keruing",
-    "Bangkirai",
-    "Kapur"
-  ],
+  "daftar_status": ["POHON TEBANG"],
 
   "diameter_min_cm": null,
   "diameter_max_cm": 300,
   "tbc_max_m": 60,
 
-  "angka_bentuk": 0.7,
-  "toleransi_volume_persen": 5,
+  "angka_bentuk": 0.6,
+  "pembulatan_volume": "bawah",
+  "toleransi_volume_m3": 0.0,
 
   "batas_lintang": [-11.5, 6.5],
-  "batas_bujur": [94.5, 141.5]
+  "batas_bujur": [94.5, 141.5],
+  "maks_jarak_dari_tengah_m": 2000
 }
