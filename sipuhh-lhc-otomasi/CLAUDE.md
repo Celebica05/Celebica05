@@ -16,7 +16,9 @@ hutan, jadi **ketelitian lebih penting daripada kecepatan**.
 ## 2. Platform & jalur
 
 - Input dilakukan lewat **aplikasi Android SIPUHH LHC** (package: `com.lhc.kemenlhk`).
-- Jalur yang dipilih: **[ISI: A / B / C / D]**
+- Jalur yang dipilih: **C** — SIPUHH LHC tidak punya fitur unggah massal, versi web,
+  maupun API untuk input data; semua input lewat aplikasi Android.
+  Otomasi ini alat bantu pribadi untuk mempermudah input, bukan pengganti sistem resmi.
   - A = ada fitur unggah template → konverter CSV + validator (termudah)
   - B = form web satu per satu → validator + bot browser (Playwright)
   - C = hanya aplikasi Android → validator + otomasi Android (Appium) — rapuh

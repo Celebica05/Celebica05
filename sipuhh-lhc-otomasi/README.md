@@ -9,7 +9,7 @@ memasukkannya ke SIPUHH LHC. Aturan dan konteks lengkap ada di [CLAUDE.md](CLAUD
 | --- | --- |
 | 1. Validator (`src/validasi.py`) + tes | selesai |
 | 2. Transformasi (`src/transformasi.py`) | belum |
-| 3. Otomasi input (jalur B/C) | menunggu konfirmasi jalur |
+| 3. Otomasi input (jalur C, Android) | belum — butuh spesifikasi layar |
 
 ## Persiapan
 
