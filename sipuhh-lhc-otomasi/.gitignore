@@ -1,0 +1,20 @@
+# Data lapangan & hasil — jangan masuk Git
+data/input/*
+data/output/*
+!data/input/.gitkeep
+!data/output/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Kredensial
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Referensi asli (daftar petak/jenis milik perusahaan)
+config/referensi.json

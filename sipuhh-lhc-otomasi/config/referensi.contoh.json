@@ -1,0 +1,24 @@
+{
+  "_catatan": "Salin file ini menjadi config/referensi.json lalu isi dari pengamatan aplikasi SIPUHH LHC (CLAUDE.md bagian 4). Daftar kosong = pengecekan dilewati dengan peringatan.",
+
+  "daftar_petak": [],
+  "panjang_no_petak": null,
+
+  "daftar_jenis": [
+    "Meranti Merah",
+    "Meranti Putih",
+    "Keruing",
+    "Bangkirai",
+    "Kapur"
+  ],
+
+  "diameter_min_cm": null,
+  "diameter_max_cm": 300,
+  "tbc_max_m": 60,
+
+  "angka_bentuk": 0.7,
+  "toleransi_volume_persen": 5,
+
+  "batas_lintang": [-11.5, 6.5],
+  "batas_bujur": [94.5, 141.5]
+}
